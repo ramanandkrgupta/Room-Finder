@@ -1,15 +1,16 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: NearCampus API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: listings
+    description: Property listing operations
 paths:
   /healthz:
     get:
@@ -24,6 +25,116 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /listings:
+    get:
+      operationId: getListings
+      tags: [listings]
+      summary: Get all listings
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [hostel, pg, room, flat]
+        - name: gender
+          in: query
+          schema:
+            type: string
+            enum: [male, female, any]
+        - name: minPrice
+          in: query
+          schema:
+            type: number
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
+        - name: furnished
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of listings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Listing"
+    post:
+      operationId: createListing
+      tags: [listings]
+      summary: Create a new listing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateListingInput"
+      responses:
+        "201":
+          description: Created listing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Listing"
+  /listings/{id}:
+    get:
+      operationId: getListingById
+      tags: [listings]
+      summary: Get listing by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Listing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Listing"
+        "404":
+          description: Not found
+    put:
+      operationId: updateListing
+      tags: [listings]
+      summary: Update listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateListingInput"
+      responses:
+        "200":
+          description: Updated listing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Listing"
+    delete:
+      operationId: deleteListing
+      tags: [listings]
+      summary: Delete listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
 components:
   schemas:
     HealthStatus:
@@ -33,4 +144,134 @@ components:
           type: string
       required:
         - status
-
+    ListingType:
+      type: string
+      enum: [hostel, pg, room, flat]
+    GenderPreference:
+      type: string
+      enum: [male, female, any]
+    Amenity:
+      type: string
+      enum: [wifi, ac, gym, parking, laundry, meals, water, electricity, security, cctv, lift, furnished]
+    Listing:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        type:
+          $ref: "#/components/schemas/ListingType"
+        description:
+          type: string
+        price:
+          type: number
+        genderPreference:
+          $ref: "#/components/schemas/GenderPreference"
+        furnished:
+          type: boolean
+        address:
+          type: string
+        distanceFromCollege:
+          type: string
+        amenities:
+          type: array
+          items:
+            $ref: "#/components/schemas/Amenity"
+        images:
+          type: array
+          items:
+            type: string
+        ownerName:
+          type: string
+        ownerPhone:
+          type: string
+        ownerEmail:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - title
+        - type
+        - description
+        - price
+        - genderPreference
+        - furnished
+        - address
+        - distanceFromCollege
+        - amenities
+        - ownerName
+        - ownerPhone
+        - ownerEmail
+        - createdAt
+        - updatedAt
+    CreateListingInput:
+      type: object
+      properties:
+        title:
+          type: string
+        type:
+          $ref: "#/components/schemas/ListingType"
+        description:
+          type: string
+        price:
+          type: number
+        genderPreference:
+          $ref: "#/components/schemas/GenderPreference"
+        furnished:
+          type: boolean
+        address:
+          type: string
+        distanceFromCollege:
+          type: string
+        amenities:
+          type: array
+          items:
+            $ref: "#/components/schemas/Amenity"
+        images:
+          type: array
+          items:
+            type: string
+        ownerName:
+          type: string
+        ownerPhone:
+          type: string
+        ownerEmail:
+          type: string
+      required:
+        - title
+        - type
+        - description
+        - price
+        - genderPreference
+        - furnished
+        - address
+        - distanceFromCollege
+        - amenities
+        - ownerName
+        - ownerPhone
+        - ownerEmail
+    UpdateListingInput:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        genderPreference:
+          $ref: "#/components/schemas/GenderPreference"
+        furnished:
+          type: boolean
+        address:
+          type: string
+        distanceFromCollege:
+          type: string
+        amenities:
+          type: array
+          items:
+            $ref: "#/components/schemas/Amenity"
